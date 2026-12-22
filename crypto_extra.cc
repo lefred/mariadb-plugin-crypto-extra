@@ -831,10 +831,22 @@ public:
 
 } // namespace
 
+/* Normally provided by CMakeLists.txt; defaults keep ad-hoc builds working. */
+#ifndef PLUGIN_AUTHOR
+#define PLUGIN_AUTHOR "lefred"
+#endif
+#ifndef PLUGIN_VERSION
+#define PLUGIN_VERSION "0.2.0"
+#endif
+#ifndef PLUGIN_HEX_VERSION
+#define PLUGIN_HEX_VERSION 0x0200
+#endif
+
 #define CRYPTO_PLUGIN_ITEM(type, sql_name, description)                       \
-  { MariaDB_FUNCTION_PLUGIN, type::plugin_descriptor(), sql_name, "lefred",  \
-    description, PLUGIN_LICENSE_GPL, nullptr, nullptr, 0x0100, nullptr,      \
-    nullptr, "0.2.0", MariaDB_PLUGIN_MATURITY_EXPERIMENTAL }
+  { MariaDB_FUNCTION_PLUGIN, type::plugin_descriptor(), sql_name,            \
+    PLUGIN_AUTHOR, description, PLUGIN_LICENSE_GPL, nullptr, nullptr,        \
+    PLUGIN_HEX_VERSION, nullptr, nullptr, PLUGIN_VERSION,                    \
+    MariaDB_PLUGIN_MATURITY_EXPERIMENTAL }
 
 maria_declare_plugin(crypto_extra)
   CRYPTO_PLUGIN_ITEM(Item_func_digest, "digest", "Function DIGEST()"),

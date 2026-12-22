@@ -1,0 +1,46 @@
+name: Build and package CRYPTO_EXTRA plugin
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: lefred/mariadb-plugin-ci/.github/workflows/build-plugin-new.yml@v1
+    with:
+      mariadb_versions: |
+        12.3
+        13.1
+        13.2
+      test_suites: crypto_extra
+      almalinux_version: |
+        9
+        10
+      fedora_versions: |
+        43
+        44
+        45
+      # Ubuntu: jammy (22.04), noble (24.04), resolute (26.04), stonking (26.10)
+      # Debian: bookworm (12), trixie (13), sid (unstable)
+      deb_distributions: |
+        jammy
+        noble
+        resolute
+        stonking
+        bookworm
+        trixie
+        sid
+      extra_packages_deb: libargon2-dev libssl-dev
+      extra_packages_rpm: libargon2-devel openssl-devel
+      allow_partial_release: true
+      package_formats: tgz deb rpm
+      portable_tgz: true

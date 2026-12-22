@@ -2,6 +2,29 @@
 
 This file tracks changes made to this repository by an AI assistant.
 
+## 2026-12-22 — claude-opus-5-5 (Claude Code)
+
+Switched the build to the MariaDB Foundry external-plugin SDK, modelled on
+`mariadb-plugin-gtid-info`.
+
+- **`CMakeLists.txt`**: Standalone project using
+  `find_package(mariadb-plugin)` + `MARIADB_ADD_PLUGIN(... AUTHOR VERSION
+  DESCRIPTION LINK_LIBRARIES ...)` and `include(CPack)`. OpenSSL is found via
+  `find_package(OpenSSL COMPONENTS Crypto)` and libargon2 via
+  `find_path`/`find_library`, since the CI cannot pass `-DWITH_SSL`. The
+  legacy in-tree `MYSQL_ADD_PLUGIN` path is kept as a fallback.
+- **`crypto_extra.cc`**: Plugin author, version and hex version now come
+  from `PLUGIN_AUTHOR`, `PLUGIN_VERSION` and `PLUGIN_HEX_VERSION` (set by
+  CMake, with defaults). The hex version changed from `0x0100` to `0x0200`
+  to match `0.2.0`.
+- **`.github/workflows/build-foundry.yml`** (replaces `build.yml`): Uses
+  `lefred/mariadb-plugin-ci` `build-plugin-new.yml@v1`, with argon2 and
+  OpenSSL dev packages added through `extra_packages_deb`/`extra_packages_rpm`,
+  and runs the `crypto_extra` mtr suite.
+- **`mysql-test/crypto_extra/`**: Moved to the standard suite layout
+  (`t/basic.test`, `r/basic.result`) and added `suite.pm`, which skips the
+  suite when `CRYPTO_EXTRA_SO` is unset or on the embedded server.
+
 ## 2026-07-27 — claude-sonnet-5 (Claude Code)
 
 Follow-up fixes from a code review of `crypto_extra.cc`.
